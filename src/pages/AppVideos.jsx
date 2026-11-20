@@ -2,14 +2,9 @@ import { useEffect } from 'react'
 
 const appVideos = [
   {
-    title: 'Customer App',
-    description: 'A quick look at the Whippy Bois customer app.',
-    src: '/videos/customer.mp4',
-  },
-  {
-    title: 'Driver App',
-    description: 'A quick look at the Whippy Bois driver app.',
-    src: '/videos/driver.mp4',
+    title: 'Latest',
+    description: 'The latest Whippy Bois app preview.',
+    src: '/videos/latest.mp4',
   },
 ]
 
@@ -47,11 +42,11 @@ export default function AppVideos() {
             App video previews
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-gray-600 sm:text-base">
-            Watch how the Whippy Bois customer and driver apps work.
+            Watch the latest Whippy Bois app preview.
           </p>
         </header>
 
-        <div className="grid gap-6 md:grid-cols-2 md:gap-8">
+        <div className="mx-auto grid max-w-2xl">
           {appVideos.map((video) => (
             <section
               key={video.title}
