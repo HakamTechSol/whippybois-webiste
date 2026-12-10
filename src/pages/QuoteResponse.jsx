@@ -9,7 +9,7 @@ import {
   ThumbsDown,
   ArrowRight,
 } from 'lucide-react'
-import { respondToQuote } from '../lib/supabaseApi'
+import { respondToQuote } from '../lib/firebaseApi'
 import FadeIn from '../components/FadeIn'
 
 const mapStatus = {

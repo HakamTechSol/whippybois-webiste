@@ -17,7 +17,12 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { contactInfo } from '../data/content'
-import { checkEmailExists, createCustomerAccount, submitQuoteRequest } from '../lib/supabaseApi'
+import {
+  checkEmailExists,
+  createCustomerAccount,
+  signOutCustomer,
+  submitQuoteRequest,
+} from '../lib/firebaseApi'
 import FadeIn from '../components/FadeIn'
 import FloatingIcecream from '../components/FloatingIcecream'
 
@@ -118,8 +123,8 @@ const SprinkleBurst = () => {
 
 /**
  * Contact page — quote request form (left) + contact info & map placeholder (right).
- * Form is controlled with client-side validation; on submit it POSTs a public
- * write-only insert to Supabase (via plain fetch, no SDK) and shows a toast.
+ * Form is controlled with client-side validation; on submit it creates a public
+ * document in the shared Firestore `eventBookings` collection and shows a toast.
  */
 export default function Contact() {
   const [form, setForm] = useState(emptyForm)
@@ -271,6 +276,7 @@ export default function Contact() {
     const email = form.email.trim()
     setCreatingAccount(true)
     let accountCreated = false
+    let existingAccount = false
     try {
       try {
         await createCustomerAccount({
@@ -280,9 +286,10 @@ export default function Contact() {
         })
         accountCreated = true
       } catch (err) {
-        // Race: an account may have been created between the check and now.
-        if (!/already/i.test(err?.message || '')) throw err
+        // Race/email-enumeration protection: an account may already exist.
+        if (!/already|in-use/i.test(err?.message || '')) throw err
         accountCreated = true
+        existingAccount = true
       }
 
       try {
@@ -291,6 +298,7 @@ export default function Contact() {
         if (accountCreated) {
           // Account is fine — only the quote failed. Close the modal and let
           // them retry the quote (the account check will now skip the modal).
+          await signOutCustomer()
           setAccountModalOpen(false)
           setAccountPassword('')
           setToast({
@@ -303,11 +311,24 @@ export default function Contact() {
         throw err
       }
 
-      sessionStorage.setItem('wb_created_email', email)
+      await signOutCustomer()
       setAccountModalOpen(false)
       setAccountPassword('')
       setPendingPayload(null)
       setForm(emptyForm)
+
+      if (existingAccount) {
+        setCelebrate(true)
+        window.setTimeout(() => setCelebrate(false), 1800)
+        setToast({
+          type: 'success',
+          title: 'Quote request sent!',
+          body: 'We’ll be in touch within one business day.',
+        })
+        return
+      }
+
+      sessionStorage.setItem('wb_created_email', email)
       setVerificationOpen(true)
     } catch (err) {
       if (/already/i.test(err?.message || '')) {
